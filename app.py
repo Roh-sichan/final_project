@@ -25,6 +25,16 @@ def new_game(first):
     st.session_state.history = []
     st.session_state.page = 'play'
 
+def undo():
+    history = st.session_state.history
+    board = st.session_state.board
+
+    if history and st.session_state.result == '':
+        r, c = history.pop()
+        st.session_state.stone = board[r][c]
+        board[r][c] = EMPTY
+        st.session_state.msg = ''
+
 def go_start():                                   # [새 게임] : 순서 선택 화면으로
     st.session_state.page = 'start'
 
@@ -79,7 +89,6 @@ else:
                     st.session_state.result = '무승부'
                 else:
                     st.session_state.stone = next_turn(stone)
-
                 if board[r][c] != EMPTY:
                     st.session_state.history.append((r, c))
 
@@ -90,9 +99,17 @@ else:
     elif done:
         st.success(f'{st.session_state.result}이 이겼습니다!')
 
-    c1, c2 = st.columns(2)
-    c1.button('새 게임', on_click=go_start, use_container_width=True)
-    c2.button('처음으로 돌아가기', on_click=go_home, use_container_width=True)
+    c1, c2, c3 = st.columns(3)
+
+    c1.button('무르기', on_click=undo,
+              disabled=done or not history,
+              use_container_width=True)
+
+    c2.button('새 게임', on_click=go_start,
+              use_container_width=True)
+
+    c3.button('처음으로 돌아가기', on_click=go_home,
+              use_container_width=True)
 
 # ④ 전적 · 게임 규칙 (항상 아래에)
 wins = st.session_state.wins
@@ -104,4 +121,5 @@ st.markdown('''
 - 흑 · 백 모두 **3-3 금지** : 한 번에 열린 3을 두 줄 만드는 자리에는 둘 수 없다.
 - [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
 - [처음으로 돌아가기] : 전적을 0승부터 다시 시작한다.
+- [무르기] : 마지막 한 수를 되돌리고 해당 돌의 차례로 돌아간다.
 ''')
