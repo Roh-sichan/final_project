@@ -69,10 +69,19 @@ else:
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
+            label = MARK[board[r][c]]
+            ban = not done and is_forbidden(
+                board, r, c, st.session_state.stone
+            )
+
+            if ban:
+                label = '❌'
+
             clicked = cols[c].button(
-                MARK[board[r][c]],
+                label,
                 key=f'{r}-{c}',
                 type='primary' if (r, c) == last else 'secondary',
+                disabled=ban,
                 use_container_width=True
             )
             if clicked and not done and board[r][c] == EMPTY:
@@ -127,4 +136,5 @@ st.markdown('''
 - [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
 - [처음으로 돌아가기] : 전적을 0승부터 다시 시작한다.
 - [무르기] : 마지막 한 수를 되돌리고 해당 돌의 차례로 돌아간다.
+- 흑 차례에는 3-3 및 장목 금지 자리가 ❌로 표시되며 해당 위치에는 돌을 놓을 수 없다.
 ''')

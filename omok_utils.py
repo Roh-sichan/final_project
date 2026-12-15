@@ -107,3 +107,21 @@ def is_overline(board, r, c):
             return True
 
     return False
+
+# [블록 12] 금지 자리 판정
+def is_forbidden(board, r, c, stone):
+    if stone == WHITE:
+        return False
+
+    if not can_place(board, r, c):
+        return False
+
+    board[r][c] = stone
+    result = False
+
+    if not is_win(board, r, c):
+        result = is_overline(board, r, c) or is_double_three(board, r, c)
+
+    board[r][c] = EMPTY
+
+    return result
