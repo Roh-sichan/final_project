@@ -17,11 +17,12 @@ st.markdown('''
 
 MARK = {BLACK: '⚫', WHITE: '⚪', EMPTY: '　'}     # 판 글자 → 버튼에 보일 모양
 
-def new_game(first):                              # 새 판 : 먼저 둘 돌을 받아 시작
+def new_game(first):
     st.session_state.board = make_board()
     st.session_state.stone = first
-    st.session_state.result = ''                  # '' 진행 중 / '흑' / '백' / '무승부'
-    st.session_state.msg = ''                     # 3-3 경고 문구
+    st.session_state.result = ''
+    st.session_state.msg = ''
+    st.session_state.history = []
     st.session_state.page = 'play'
 
 def go_start():                                   # [새 게임] : 순서 선택 화면으로
@@ -52,11 +53,18 @@ else:
     if st.session_state.msg:
         st.warning(st.session_state.msg)
 
+    history = st.session_state.history
+    last = history[-1] if history else None
+
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
-            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}',
-                                     use_container_width=True)
+            clicked = cols[c].button(
+                MARK[board[r][c]],
+                key=f'{r}-{c}',
+                type='primary' if (r, c) == last else 'secondary',
+                use_container_width=True
+            )
             if clicked and not done and board[r][c] == EMPTY:
                 stone = st.session_state.stone
                 board[r][c] = stone
@@ -71,8 +79,11 @@ else:
                     st.session_state.result = '무승부'
                 else:
                     st.session_state.stone = next_turn(stone)
-                st.rerun()
 
+                if board[r][c] != EMPTY:
+                    st.session_state.history.append((r, c))
+
+                st.rerun()
     # ③ 결과
     if st.session_state.result == '무승부':
         st.info('무승부입니다.')
